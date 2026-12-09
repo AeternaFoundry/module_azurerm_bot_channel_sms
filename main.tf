@@ -12,5 +12,15 @@ resource "azurerm_bot_channel_sms" "bot_channel_sms" {
   resource_group_name             = each.value.resource_group_name
   sms_channel_account_security_id = each.value.sms_channel_account_security_id
   sms_channel_auth_token          = each.value.sms_channel_auth_token != null ? each.value.sms_channel_auth_token : try(data.azurerm_key_vault_secret.sms_channel_auth_token[each.key].value, null)
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
